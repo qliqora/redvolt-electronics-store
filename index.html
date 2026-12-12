@@ -647,6 +647,24 @@ filter:blur(6px) saturate(1.3);mix-blend-mode:screen}
 #gate.storming .gate-inner{opacity:0;transition:opacity .45s ease .25s}
 .gate-half{position:fixed;z-index:210;margin:0!important;pointer-events:none;animation:none!important}
 </style>
+<style>/*redvolt-sword-gate-2026-12-12 boss: robot sword uncover + diagonal frame rise*/
+.sword-btn{background:none;border:none;padding:0;cursor:pointer;width:min(258px,64vw);margin:0 auto;display:block;-webkit-tap-highlight-color:transparent}
+.sword-btn:focus-visible{outline:3px solid var(--red-hot);outline-offset:6px;border-radius:18px}
+.sword-svg{width:100%;height:auto;display:block;overflow:visible;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.sword-svg .sheath{transition:transform .65s cubic-bezier(.5,.05,.7,.4),opacity .5s ease}
+.sword-svg .blade-glow{opacity:0;transition:opacity .4s ease}
+.sword-svg .energy{opacity:0}
+#gate.unsheathing .sword-svg{transform:translateY(-16px) rotate(-5deg)}
+#gate.unsheathing .sheath{transform:translate(58px,132px) rotate(20deg);opacity:0}
+#gate.unsheathing .blade-glow{opacity:1}
+#gate.unsheathing .energy{opacity:1;animation:energyFlick .5s ease-in-out 2}
+@keyframes energyFlick{0%,100%{opacity:.25}50%{opacity:1}}
+#gate.frame-change{transform:translate(-7vw,-5vh) scale(1.03);opacity:0;pointer-events:none;transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .95s ease}
+body.diag-arrive header,body.diag-arrive main{animation:diagRise .95s cubic-bezier(.22,1,.36,1) both}
+@keyframes diagRise{from{transform:translate(34vw,44vh) scale(.93);opacity:0}55%{opacity:1}to{transform:translate(0,0) scale(1);opacity:1}}
+body.diag-arrive main{box-shadow:0 -30px 80px rgba(232,17,12,.18)}
+@media (prefers-reduced-motion:reduce){.sword-svg,.sword-svg .sheath{transition:none}body.diag-arrive header,body.diag-arrive main{animation:none}#gate.frame-change{transition:none}}
+</style>
 </head>
 <body>
 
@@ -656,11 +674,44 @@ filter:blur(6px) saturate(1.3);mix-blend-mode:screen}
   <div class="gate-shade"></div>
   <div class="gate-storm" aria-hidden="true"></div>
   <div class="gate-inner">
-    <button class="bolt-badge" id="gateLogoBtn" type="button" aria-label="Enter the RedVolt store" title="Enter the store">
-      <svg viewBox="0 0 24 24" fill="#E8110C" aria-hidden="true"><path d="M13.2 1.5 4.6 13.6h5.6L9 22.5l8.9-12.4h-5.7l1-8.6z"/></svg>
+    <button class="sword-btn" id="gateLogoBtn" type="button" aria-label="Draw the sword and enter the RedVolt store" title="Enter the store">
+      <svg class="sword-svg" viewBox="0 0 300 330" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="bladeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8d949e"/><stop offset=".45" stop-color="#f2f4f6"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#7c838d"/>
+          </linearGradient>
+          <linearGradient id="sheathGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#101013"/><stop offset=".5" stop-color="#26262c"/><stop offset="1" stop-color="#0b0b0d"/>
+          </linearGradient>
+        </defs>
+        <g class="energy" stroke="#E8110C" stroke-width="3" stroke-linecap="round">
+          <path d="M104 70l14 22-10 4 16 24"/><path d="M196 58l-12 20 10 4-14 22"/><path d="M112 150l12 16-9 3 12 18"/>
+        </g>
+        <g class="blade-glow"><path d="M150 14 L164 44 L159 196 L141 196 L136 44 Z" fill="rgba(232,17,12,.35)"/></g>
+        <path d="M150 14 L164 44 L159 196 L141 196 L136 44 Z" fill="url(#bladeGrad)"/>
+        <path d="M150 26 L150 190" stroke="#6f767f" stroke-width="2"/>
+        <g class="sheath">
+          <path d="M131 34 h38 v150 c0 14 -8 22 -19 22 c-11 0 -19 -8 -19 -22 Z" fill="url(#sheathGrad)" stroke="#E8110C" stroke-width="2"/>
+          <rect x="131" y="34" width="38" height="14" fill="#E8110C"/>
+          <rect x="131" y="96" width="38" height="7" fill="rgba(232,17,12,.55)"/>
+          <path d="M150 122 l7 12 -7 12 -7 -12 Z" fill="#E8110C"/>
+        </g>
+        <rect x="110" y="196" width="80" height="13" rx="6.5" fill="#C40000" stroke="#ff6b5e" stroke-width="1.5"/>
+        <rect x="141" y="209" width="18" height="56" rx="5" fill="#17171b" stroke="#3a3a42" stroke-width="1.5"/>
+        <path d="M141 220 l18 8 M141 236 l18 8 M141 252 l18 8" stroke="#E8110C" stroke-width="2.5"/>
+        <g class="robot-hand" fill="#2b2f37" stroke="#6b7280" stroke-width="2">
+          <rect x="124" y="216" width="52" height="13" rx="6.5" transform="rotate(-8 150 222)"/>
+          <rect x="124" y="233" width="52" height="13" rx="6.5" transform="rotate(-8 150 239)"/>
+          <rect x="126" y="250" width="48" height="12" rx="6" transform="rotate(-8 150 256)"/>
+          <circle cx="176" cy="222" r="6" fill="#3a3f49"/><circle cx="176" cy="239" r="6" fill="#3a3f49"/><circle cx="174" cy="256" r="5.5" fill="#3a3f49"/>
+          <path d="M126 246 q-14 4 -16 16 q10 6 20 -2" fill="#23262e"/>
+        </g>
+        <circle cx="150" cy="282" r="15" fill="#E8110C" stroke="#ff8a7a" stroke-width="2"/>
+        <path d="M154 270 L143 284 h7 L146 296 L159 281 h-7 Z" fill="#fff"/>
+      </svg>
     </button>
     <div class="wordmark">RED<span class="rv-red">V</span>OLT</div>
-    <p class="gate-enter-hint" id="gateHint">Enter the store</p>
+    <p class="gate-enter-hint" id="gateHint">Draw the sword to enter</p>
     <p class="tagline">Power in every device.</p>
     <p class="gate-sub">Phones, laptops, gaming gear and audio — charged, packed and shipped across Pakistan.</p>
   </div>
@@ -1703,52 +1754,59 @@ var zoomRunning = false;
    page load, so the compositor carries it and there is no lag.
    No light, no veins, no extras. The whoop sound is built from
    the same ZOOM_MS, so picture and sound start and land together. */
-var ZOOM_MS = 1000;
+var ZOOM_MS = 1750;
+function unsheathSound(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    var ctx = unsheathSound._ctx || (unsheathSound._ctx = new AC());
+    if(ctx.state === "suspended") ctx.resume();
+    var t = ctx.currentTime;
+    var master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(2400, t);
+    o.frequency.exponentialRampToValueAtTime(6200, t + 0.32);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.45);
+    var o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o2.type = "sine"; o2.frequency.setValueAtTime(196, t + 0.55);
+    o2.frequency.exponentialRampToValueAtTime(392, t + 1.15);
+    g2.gain.setValueAtTime(0.0001, t + 0.55);
+    g2.gain.exponentialRampToValueAtTime(0.06, t + 0.75);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    o2.connect(g2); g2.connect(master); o2.start(t + 0.55); o2.stop(t + 1.55);
+  }catch(e){}
+}
 function startZoom(){
   if(zoomRunning) return;
   var gate = $("#gate");
   if(!gate || gate.classList.contains("gone")) return;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ softChime(); enterStore(); return; }
   zoomRunning = true;
-  var btn = $("#gateLogoBtn");
-  var r = btn ? btn.getBoundingClientRect() : null;
-  gate.classList.add("zooming");
   var finished = false;
   function finish(){
     if(finished) return; finished = true;
-    gate.classList.add("no-fade");
     enterStore();
-    document.body.classList.add("arrived");
-    gate.classList.remove("zooming"); gate.classList.remove("storming");
-    document.querySelectorAll(".gate-half").forEach(function(h){h.remove();});
-    setTimeout(function(){ document.body.classList.remove("arrived"); }, 340);
+    gate.classList.remove("unsheathing"); gate.classList.remove("frame-change");
+    setTimeout(function(){ document.body.classList.remove("diag-arrive"); }, 1000);
     zoomRunning = false;
   }
-  /* Boss animation 2026-12-12: button splits in half, both halves
-     slide smoothly to the sides, a red storm spins behind them and
-     the screen dives into the storm. Sound + visual start in the
-     SAME animation frame so they can never drift apart. */
+  /* Boss animation 2026-12-12 (sword): the robot draws the covered
+     sword — sheath slides away, blade flashes — then the home frame
+     rises smoothly from the bottom-right diagonal while the gate
+     drifts up-left. Sound starts in the same frame as the draw. */
   requestAnimationFrame(function(){
-    zoomSound(ZOOM_MS);
-    gate.classList.add("storming");
-    if(btn && r){
-      ["inset(0 50% 0 0)","inset(0 0 0 50%)"].forEach(function(clip,i){
-        var h = btn.cloneNode(true);
-        h.removeAttribute("id"); h.classList.add("gate-half");
-        h.style.left = r.left+"px"; h.style.top = r.top+"px";
-        h.style.width = r.width+"px"; h.style.height = r.height+"px";
-        h.style.clipPath = clip;
-        document.body.appendChild(h);
-        h.animate([
-          {transform:"translateX(0) rotate(0deg)",opacity:1},
-          {transform:"translateX("+(i===0?-46:46)+"vw) rotate("+(i===0?-14:14)+"deg)",opacity:0}
-        ],{duration:ZOOM_MS,easing:"cubic-bezier(.45,.02,.72,.35)",fill:"forwards"});
-      });
-      btn.style.opacity = "0";
-    }
-    setTimeout(finish, ZOOM_MS + 60);
+    unsheathSound();
+    gate.classList.add("unsheathing");
+    setTimeout(function(){
+      document.body.style.overflow = "";
+      document.body.classList.add("diag-arrive");
+      gate.classList.add("frame-change");
+    }, 680);
+    setTimeout(finish, ZOOM_MS);
   });
-  setTimeout(finish, ZOOM_MS + 500);
+  setTimeout(finish, ZOOM_MS + 600);
 }
 var gateLogoBtn = $("#gateLogoBtn");
 if(gateLogoBtn) gateLogoBtn.addEventListener("click", startZoom);
