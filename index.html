@@ -628,6 +628,25 @@ nav.cats-nav button.on,.chip.on{box-shadow:0 0 12px rgba(232,17,12,.55)}
 .pd-actions .btn-stack{flex:1 1 150px;display:flex;flex-direction:column}
 .pd-actions .btn-stack .btn-add,.pd-actions .btn-stack .btn-buy{width:100%;min-width:0}
 </style>
+<style>/*resp-fix-2026-12-12*/
+html,body{overflow-x:clip!important}@media(max-width:400px){.wrap{padding:0 12px}}
+</style>
+
+<style>/*redvolt-gate-2026-12-12 boss notes*/
+.bolt-badge{width:104px;height:104px}
+.bolt-badge svg{width:52px;height:52px}
+#gate .gate-inner{padding-top:15vh}
+.wordmark{margin-top:14px}
+.gate-enter-hint{margin-top:16px}
+.tagline{margin-top:14px}
+@media(max-width:640px){.bolt-badge{width:96px;height:96px}.bolt-badge svg{width:48px;height:48px}#gate .gate-inner{padding-top:14vh}}
+.gate-storm{position:absolute;left:50%;top:46%;width:130vmax;height:130vmax;transform:translate(-50%,-50%) scale(.25) rotate(0deg);border-radius:50%;opacity:0;pointer-events:none;z-index:1;
+background:conic-gradient(from 0deg,transparent 0 8%,rgba(232,17,12,.85) 12%,transparent 20%,rgba(120,0,0,.9) 28%,transparent 38%,rgba(255,60,40,.8) 46%,transparent 56%,rgba(160,0,0,.9) 64%,transparent 74%,rgba(232,17,12,.85) 82%,transparent 92%);
+filter:blur(6px) saturate(1.3);mix-blend-mode:screen}
+#gate.storming .gate-storm{opacity:1;transform:translate(-50%,-50%) scale(1.6) rotate(300deg);transition:transform 1.05s cubic-bezier(.45,.02,.72,.35),opacity .35s ease}
+#gate.storming .gate-inner{opacity:0;transition:opacity .45s ease .25s}
+.gate-half{position:fixed;z-index:210;margin:0!important;pointer-events:none;animation:none!important}
+</style>
 </head>
 <body>
 
@@ -635,6 +654,7 @@ nav.cats-nav button.on,.chip.on{box-shadow:0 0 12px rgba(232,17,12,.55)}
 <div id="gate" role="dialog" aria-label="Welcome to RedVolt">
   <img class="gate-bot" src="assets/robot-commander.webp" alt="" />
   <div class="gate-shade"></div>
+  <div class="gate-storm" aria-hidden="true"></div>
   <div class="gate-inner">
     <button class="bolt-badge" id="gateLogoBtn" type="button" aria-label="Enter the RedVolt store" title="Enter the store">
       <svg viewBox="0 0 24 24" fill="#E8110C" aria-hidden="true"><path d="M13.2 1.5 4.6 13.6h5.6L9 22.5l8.9-12.4h-5.7l1-8.6z"/></svg>
@@ -1690,15 +1710,8 @@ function startZoom(){
   if(!gate || gate.classList.contains("gone")) return;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ softChime(); enterStore(); return; }
   zoomRunning = true;
-  zoomSound(ZOOM_MS);
   var btn = $("#gateLogoBtn");
   var r = btn ? btn.getBoundingClientRect() : null;
-  var W = window.innerWidth, H = window.innerHeight;
-  var cx = r ? r.left + r.width / 2 : W / 2;
-  var cy = r ? r.top + r.height / 2 : H / 2;
-  /* the camera dives exactly into the button's centre — the badge
-     grows from that point until it takes over the whole screen */
-  gate.style.transformOrigin = cx + "px " + cy + "px";
   gate.classList.add("zooming");
   var finished = false;
   function finish(){
@@ -1706,34 +1719,36 @@ function startZoom(){
     gate.classList.add("no-fade");
     enterStore();
     document.body.classList.add("arrived");
-    gate.classList.remove("zooming");
-    gate.style.transform = "";
-    if(anim){ try{ anim.cancel(); }catch(e){} }
+    gate.classList.remove("zooming"); gate.classList.remove("storming");
+    document.querySelectorAll(".gate-half").forEach(function(h){h.remove();});
     setTimeout(function(){ document.body.classList.remove("arrived"); }, 340);
     zoomRunning = false;
   }
-  try{
-    /* accelerating dive, like falling into the button: the zoom
-       starts gentle and readable, then rushes forward as the badge
-       swells past the screen edges; in the last beat the picture
-       fades as we pass through, so the store is simply there when
-       we arrive. Keyframed scale + opacity only, one composited
-       transform, no repaints. Final scale is large enough that the
-       136px badge alone covers any phone or desktop viewport. */
-    var anim = gate.animate([
-      { transform: "scale(1)", opacity: 1 },
-      { transform: "scale(1.35)", opacity: 1, offset: .34 },
-      { transform: "scale(2.4)", opacity: 1, offset: .6 },
-      { transform: "scale(5.5)", opacity: 1, offset: .8 },
-      { transform: "scale(13)", opacity: .55, offset: .93 },
-      { transform: "scale(20)", opacity: 0 }
-    ], { duration: ZOOM_MS, easing: "cubic-bezier(.45,.02,.72,.35)", fill: "forwards" });
-    if(anim && anim.finished && anim.finished.then) anim.finished.then(finish, finish);
-    else setTimeout(finish, ZOOM_MS + 30);
-  }catch(e){
-    setTimeout(finish, 60);
-  }
-  setTimeout(finish, ZOOM_MS + 400); /* safety net */
+  /* Boss animation 2026-12-12: button splits in half, both halves
+     slide smoothly to the sides, a red storm spins behind them and
+     the screen dives into the storm. Sound + visual start in the
+     SAME animation frame so they can never drift apart. */
+  requestAnimationFrame(function(){
+    zoomSound(ZOOM_MS);
+    gate.classList.add("storming");
+    if(btn && r){
+      ["inset(0 50% 0 0)","inset(0 0 0 50%)"].forEach(function(clip,i){
+        var h = btn.cloneNode(true);
+        h.removeAttribute("id"); h.classList.add("gate-half");
+        h.style.left = r.left+"px"; h.style.top = r.top+"px";
+        h.style.width = r.width+"px"; h.style.height = r.height+"px";
+        h.style.clipPath = clip;
+        document.body.appendChild(h);
+        h.animate([
+          {transform:"translateX(0) rotate(0deg)",opacity:1},
+          {transform:"translateX("+(i===0?-46:46)+"vw) rotate("+(i===0?-14:14)+"deg)",opacity:0}
+        ],{duration:ZOOM_MS,easing:"cubic-bezier(.45,.02,.72,.35)",fill:"forwards"});
+      });
+      btn.style.opacity = "0";
+    }
+    setTimeout(finish, ZOOM_MS + 60);
+  });
+  setTimeout(finish, ZOOM_MS + 500);
 }
 var gateLogoBtn = $("#gateLogoBtn");
 if(gateLogoBtn) gateLogoBtn.addEventListener("click", startZoom);
